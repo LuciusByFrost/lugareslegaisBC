@@ -57,7 +57,9 @@ public/                  Logotipos SVG
 .github/workflows/       Validação e publicação
 ```
 
-A identidade usa verde-floresta `#254C39`, verde suave `#62836B`, bege `#F5F1E7`, terracota `#BC7944` e cinza `#232B26`. Tons complementares mais escuros são usados para o contraste de textos. Logotipo completo em `public/logo.svg` e símbolo em `public/logo-mark.svg`. Tipografia nativa do sistema com títulos em Georgia, sem download obrigatório de fontes.
+A identidade usa verdes de serra, areia e dourado. Os títulos usam a tipografia do sistema, com Georgia no destaque da abertura. `src/visual.css` contém os tokens e as interações compartilhadas pelas rotas.
+
+O cenário da abertura é renderizado em WebGL nativo, a partir de montanhas, vegetação, nuvens e partículas procedurais. O módulo é carregado sob demanda e só renderiza enquanto a abertura está visível e a aba está ativa. Celulares, dispositivos em economia de dados, navegadores sem suporte gráfico e preferências de movimento reduzido recebem a paisagem ilustrativa local. O botão de pausa está disponível quando a cena interativa está ativa. A paisagem foi criada para esta interface e não retrata um ponto turístico identificado.
 
 ### Cadastrar novos lugares
 

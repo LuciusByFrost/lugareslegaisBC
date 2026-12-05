@@ -4,9 +4,18 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/logo-mark.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#254C39" />
+    <meta name="theme-color" content="#223D2C" />
     <meta name="description" content="Bora BC: sua cidade, novas descobertas. Explore ideias de lugares, passeios e experiências em Barão de Cocais, Minas Gerais." />
     <title>Bora BC — Sua cidade, novas descobertas</title>
+    <style>
+      .startup { min-height: 100vh; min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 16px; color: #f3ead5; background: #17251b; font: 500 14px system-ui, sans-serif; }
+      .startup-mark { width: 42px; height: 42px; border: 2px solid #476049; border-top-color: #f3ce89; border-radius: 50%; animation: startup-spin .85s linear 5; }
+      @keyframes startup-spin { to { transform: rotate(1turn); } }
+      @media (prefers-reduced-motion: reduce) { .startup-mark { animation: none; } }
+    </style>
   </head>
-  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+  <body>
+    <div id="root"><div class="startup" role="status"><span class="startup-mark" aria-hidden="true"></span>Carregando Bora BC…</div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

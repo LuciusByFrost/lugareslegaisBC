@@ -1,21 +1,93 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { MapPin, Heart, Users, Wallet, Sparkles, Shuffle, Compass, Mountain } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Map, MapPin, Heart, Users, Wallet, Sparkles, Shuffle } from 'lucide-react';
 import { useApp } from '../context';
 import { photos, outings } from '../data/places';
 import { randomPlace } from '../lib/catalog';
 import { CategoryLinks, DemoNotice, Photo, PlaceCard, SearchForm } from '../components/ui';
+import HeroLandscape from '../components/HeroLandscape';
+
+const outingIcons = [Heart, Users, Wallet, Sparkles];
+
 export default function Home() {
-  const { places } = useApp(), navigate = useNavigate();
-  const icons = [Heart, Users, Wallet, Sparkles];
+  const { places } = useApp();
+  const navigate = useNavigate();
+
+  function showCategories() {
+    const section = document.getElementById('categorias');
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+
+  function surprise() {
+    const place = randomPlace(places);
+    if (place) navigate(`/lugar/${place.id}`);
+  }
+
   return <>
-    <section className="hero"><Photo src={photos.park.replace('w=1000', 'w=1920')} alt="Mata verde ilustrativa, não retrata Barão de Cocais" eager />
-      <div className="hero-shade" /><div className="container hero-content"><span className="eyebrow hero-location"><MapPin size={16} /> BARÃO DE COCAIS, MINAS GERAIS</span><h1>Onde vamos<br /><em>hoje?</em></h1><p>Tem um mundo de descobertas<br className="desktop-break" /> pertinho de você.</p><SearchForm onSearch={q => navigate(`/explorar${q ? `?q=${encodeURIComponent(q)}` : ''}`)} /><div className="hero-note"><Compass size={15} /> Sua cidade, novas descobertas.</div></div><span className="image-credit">Imagem provisória · paisagem ilustrativa / Unsplash</span>
+    <section className="hero">
+      <HeroLandscape />
+      <div className="hero-shade" />
+      <div className="container hero-content">
+        <span className="eyebrow hero-location"><MapPin size={15} />Barão de Cocais, Minas Gerais</span>
+        <h1>Onde vamos <em>hoje?</em></h1>
+        <p>Encontre cachoeiras, cafés e passeios para descobrir Barão de Cocais.</p>
+        <SearchForm placeholder="Cafés, trilhas e mais" onSearch={query => navigate(`/explorar${query ? `?q=${encodeURIComponent(query)}` : ''}`)} />
+        <Link className="hero-map-link" to="/mapa"><Map size={17} /> Explorar no mapa <ArrowUpRight size={14} /></Link>
+      </div>
+      <div className="container hero-bottom">
+        <button className="hero-scroll" type="button" onClick={showCategories}><ArrowDown size={16} /> Ver categorias</button>
+        <span className="image-credit">Paisagem ilustrativa</span>
+      </div>
     </section>
-    <section className="container categories-section" aria-labelledby="categories-heading"><div className="small-heading"><h2 id="categories-heading">O que combina com seu dia?</h2><span>Escolha seu próximo destino.</span></div><CategoryLinks /></section>
-    <section className="container section"><div className="section-heading"><div><span className="eyebrow">VALE A DESCOBERTA</span><h2>Um lugar para cada vontade.</h2><p>Da pausa para o café ao mergulho na natureza.</p></div><Link className="text-link" to="/explorar">Explorar todos os lugares</Link></div><DemoNotice short /><div className="place-grid">{places.filter(p => p.featured).map(p => <PlaceCard key={p.id} place={p} />)}</div></section>
-    <section className="outing-section"><div className="container"><div className="section-heading"><div><span className="eyebrow">O PASSEIO COMEÇA COM UMA IDEIA</span><h2>Qual é o rolê de hoje?</h2></div><p>Escolha a companhia.<br />A gente ajuda com o destino.</p></div><div className="outing-grid">{outings.map((o, i) => { const Icon = icons[i]; return <Link key={o.id} to={`/explorar?role=${o.id}`} className="outing-card"><Icon size={29} strokeWidth={1.4} /><h3>{o.name}</h3><p>{o.description}</p><span>Encontrar meu rolê</span></Link>; })}</div></div></section>
-    <section className="container section hidden-section"><div className="hidden-intro"><span className="eyebrow">FORA DO ÓBVIO</span><h2>Pequenos lugares.<br /><em>Grandes descobertas.</em></h2><p>Às vezes, o melhor do dia está naquele cantinho que você ainda não conhece.</p><Link className="button outline" to="/explorar?role=escondidos">Descobrir cantinhos escondidos</Link><span className="hidden-annotation"><Mountain size={27} strokeWidth={1.2} /> Um convite para olhar com calma.</span></div><div className="hidden-cards">{places.filter(p => p.tags.includes('escondidos')).slice(1, 3).map(p => <PlaceCard key={p.id} place={p} />)}</div></section>
-    <section className="container experience-section"><div className="experience-photo"><Photo src={photos.trail} alt="Caminhada na natureza, fotografia ilustrativa" /><span>Fotografia ilustrativa</span></div><div className="experience-copy"><span className="eyebrow">VIVA O CAMINHO</span><h2>Mais do que ir.<br />É sobre viver.</h2><p>Troque um pouco de tela por céu aberto. Descubra ideias de trilhas, passeios e encontros para dar outro ritmo ao fim de semana.</p><Link className="button" to="/explorar?categoria=trilhas">Explorar experiências e passeios</Link></div></section>
-    <section className="container random-section"><div className="random-symbol"><Shuffle size={42} strokeWidth={1.2} /></div><div><span className="eyebrow">DEIXA A CURIOSIDADE ESCOLHER</span><h2>Sem planos? Melhor ainda.</h2><p>Uma surpresa pode ser o começo de um ótimo dia.</p></div><button className="button terracotta" disabled={!places.length} onClick={() => { const place = randomPlace(places); if (place) navigate(`/lugar/${place.id}`); }}><Shuffle size={18} /> Bora pra onde?</button></section>
+
+    <section className="container categories-section" id="categorias" tabIndex={-1} aria-labelledby="categories-heading" data-reveal>
+      <div className="small-heading"><h2 id="categories-heading">Explore por categoria</h2></div>
+      <CategoryLinks />
+    </section>
+
+    <section className="container section">
+      <div className="section-heading" data-reveal>
+        <div><span className="eyebrow">Destaques</span><h2>Um lugar para cada vontade.</h2><p>Da pausa para o café ao mergulho na natureza.</p></div>
+        <Link className="text-link" to="/explorar">Explorar todos os lugares <ArrowUpRight size={16} /></Link>
+      </div>
+      <DemoNotice short />
+      <div className="place-grid">{places.filter(place => place.featured).map(place => <PlaceCard key={place.id} place={place} />)}</div>
+    </section>
+
+    <section className="outing-section">
+      <div className="container">
+        <div className="section-heading" data-reveal><div><h2>Qual é o rolê de hoje?</h2><p>Escolha um passeio que combine com o seu dia.</p></div></div>
+        <div className="outing-grid">{outings.map((outing, index) => {
+          const Icon = outingIcons[index];
+          return <Link key={outing.id} to={`/explorar?role=${outing.id}`} className="outing-card" data-reveal>
+            <Icon size={29} strokeWidth={1.4} /><h3>{outing.name}</h3><p>{outing.description}</p><span>Encontrar meu rolê <ArrowUpRight size={15} /></span>
+          </Link>;
+        })}</div>
+      </div>
+    </section>
+
+    <section className="container section hidden-section">
+      <div className="hidden-intro" data-reveal>
+        <span className="eyebrow">Cantinhos escondidos</span><h2>Pequenos lugares.<br /><em>Grandes descobertas.</em></h2>
+        <p>Ideias de passeios para quem quer sair do roteiro de sempre.</p>
+        <Link className="button outline" to="/explorar?role=escondidos">Descobrir cantinhos escondidos</Link>
+      </div>
+      <div className="hidden-cards">{places.filter(place => place.tags.includes('escondidos')).slice(1, 3).map(place => <PlaceCard key={place.id} place={place} />)}</div>
+    </section>
+
+    <section className="container experience-section">
+      <div className="experience-photo"><Photo src={photos.trail} alt="Caminhada na natureza, fotografia ilustrativa" /><span>Fotografia ilustrativa</span></div>
+      <div className="experience-copy" data-reveal>
+        <span className="eyebrow">Trilhas e passeios</span><h2>Um fim de semana<br />a céu aberto.</h2>
+        <p>Encontre ideias para caminhar e aproveitar o dia ao ar livre.</p>
+        <Link className="button" to="/explorar?categoria=trilhas">Explorar trilhas <ArrowUpRight size={16} /></Link>
+      </div>
+    </section>
+
+    <section className="container random-section" data-reveal>
+      <div className="random-symbol"><Shuffle size={42} strokeWidth={1.2} /></div>
+      <div><h2>Sem planos? Melhor ainda.</h2><p>Sorteie um lugar do catálogo.</p></div>
+      <button className="button terracotta" disabled={!places.length} onClick={surprise}><Shuffle size={18} /> Bora pra onde?</button>
+    </section>
   </>;
 }

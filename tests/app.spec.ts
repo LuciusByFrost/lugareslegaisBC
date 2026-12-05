@@ -115,6 +115,50 @@ test('navegação, categorias e ausência de overflow horizontal', async ({ page
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
 });
+test('paisagem local mantém a busca disponível sem WebGL', async ({ page }, testInfo) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'hardwareConcurrency', { value: 8 });
+    Object.defineProperty(navigator, 'deviceMemory', { value: 8 });
+    Object.defineProperty(navigator, 'connection', { value: { saveData: false } });
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      value(this: HTMLCanvasElement, type: string, options?: unknown) {
+        if (/^(webgl|experimental-webgl)/.test(type)) {
+          this.dataset.contextAttempt = 'true';
+          return null;
+        }
+        return Reflect.apply(getContext, this, [type, options]);
+      },
+    });
+  });
+  await page.goto('');
+  const image = page.locator('.hero-poster');
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+  if (testInfo.project.name === 'desktop') await expect(page.locator('.hero-canvas')).toHaveAttribute('data-context-attempt', 'true');
+  await expect(page.getByRole('button', { name: 'Pausar animação da paisagem' })).toHaveCount(0);
+  await page.getByRole('searchbox', { name: 'Pesquisar lugares', exact: true }).fill('cachoeira');
+  await page.getByRole('button', { name: 'Explorar', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Cachoeira do Encontro', exact: true })).toBeVisible();
+});
+test('movimento reduzido mantém a navegação e o acesso por teclado', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('');
+  const hero = page.locator('.hero-content');
+  await expect(hero).toHaveCSS('animation-name', 'none');
+  await page.clock.install();
+  await page.clock.runFor(500);
+  await expect(page.locator('.hero-canvas')).not.toHaveAttribute('data-ready', 'true');
+  await page.getByRole('button', { name: 'Ver categorias' }).click();
+  await expect(page.getByRole('region', { name: 'Explore por categoria' })).toBeFocused();
+  if (testInfo.project.name === 'mobile') {
+    const toggle = page.getByRole('button', { name: 'Abrir menu' });
+    await toggle.click();
+    await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  }
+});
 test('dados locais corrompidos e imagens indisponíveis não quebram interface', async ({ page }) => {
   await page.addInitScript(() => { localStorage.setItem('borabc:favorites', '{bad'); localStorage.setItem('borabc:theme', '"invalid"'); });
   await page.route('https://images.unsplash.com/**', route => route.abort());
