@@ -1,5 +1,7 @@
 # Bora BC
 
+🌐 Site no ar: https://luciusbyfrost.github.io/lugareslegaisBC/
+
 **Sua cidade, novas descobertas.** Primeira versão de uma plataforma independente de descoberta de lugares e lazer para Barão de Cocais, MG.
 
 > O catálogo desta versão é inteiramente demonstrativo. Todos os lugares são fictícios; fotografias e coordenadas são ilustrativas. Não há avaliações inventadas, endereços, horários ou contatos atribuídos a estabelecimentos reais. Não use as posições de demonstração para viajar.
