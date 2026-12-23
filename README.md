@@ -100,3 +100,4 @@ Se o repositório mudar de nome, ajuste `base`, `baseURL` e `webServer.url` no P
 ## Limitações desta versão
 
 Não inclui backend, moderação, login, sincronização entre dispositivos, contatos reais, eventos confirmados ou catálogo verificado. Sugestões ficam locais. Fotos e mapa precisam de internet; falhas têm aviso/fallback. Não há mapa offline. Os testes de navegador simulam imagens e tiles para verificar a interface sem depender de serviços externos; não garantem disponibilidade dos provedores. A emulação mobile valida layout e interações no Chromium, sem substituir testes em aparelhos físicos/Safari. Integração futura com Supabase está descrita abaixo; não está conectada nem recebe dados hoje.
+
